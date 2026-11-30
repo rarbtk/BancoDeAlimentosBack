@@ -3,34 +3,45 @@ import express, { Application, Request, Response } from "express";
 import cors from "cors";
 import donorRoutes from "./modules/donors/donor.routes";
 import organizationRoutes from "./modules/organizations/organization.routes";
+import authRoutes from "./modules/auth/auth.routes";
+import userRoutes from "./modules/users/user.routes";
 import { errorMiddleware } from "./middlewares/error.middleware";
+import { authenticate } from "./middlewares/auth.middleware";
+import { authorize } from "./middlewares/role.middleware";
+import donationRoutes from "./modules/donations/donation.routes";
 
 const app: Application = express();
-
-// Middlewares generales
 app.use(express.json());
 
-app.use(cors({
-  origin: "http://localhost:5173"
-}));
+// Autenticación: incluye login público y /me protegido
+app.use("/api/auth", authRoutes);
 
-// Endpoint para verificar el servidor
-app.get("/api/health", (req: Request, res: Response) => {
-  res.status(200).json({
-    status: "OK",
-    message: "API Banco de Alimentos funcionando correctamente"
-  });
-});
+// Administración de usuarios
+// Ya tiene authenticate y authorize dentro de su Router
+app.use("/api/users", userRoutes);
 
+// Módulos exclusivos del administrador
+app.use(
+  "/api/organizations",
+  authenticate,
+  authorize("admin"),
+  organizationRoutes
+);
 
+app.use(
+  "/api/donors",
+  authenticate,
+  authorize("admin"),
+  donorRoutes
+);
 
-// Rutas de organizaciones
-app.use("/api/organizations", organizationRoutes);
-
-// Rutas de donantes
-app.use("/api/donors", donorRoutes);
-// Middleware global de errores
-// Debe registrarse después de las rutas
+app.use(
+  "/api/donations",
+  authenticate,
+  authorize("admin"),
+  donationRoutes
+);
+// Middleware global de errores: siempre al final
 app.use(errorMiddleware);
 
 export default app;

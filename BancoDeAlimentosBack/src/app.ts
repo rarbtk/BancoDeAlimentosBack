@@ -9,10 +9,20 @@ import { errorMiddleware } from "./middlewares/error.middleware";
 import { authenticate } from "./middlewares/auth.middleware";
 import { authorize } from "./middlewares/role.middleware";
 import donationRoutes from "./modules/donations/donation.routes";
+import campaignRoutes from "./modules/campaigns/campaign.routes";
+import swaggerUi from "swagger-ui-express";
+import { swaggerSpec } from "./config/swagger";
+
 
 const app: Application = express();
 app.use(express.json());
 
+// Documentación Swagger
+app.use(
+  "/api-docs",
+  swaggerUi.serve,
+  swaggerUi.setup(swaggerSpec)
+);
 // Autenticación: incluye login público y /me protegido
 app.use("/api/auth", authRoutes);
 
@@ -41,6 +51,10 @@ app.use(
   authorize("admin"),
   donationRoutes
 );
+
+//rutas para campañas
+app.use("/api/campaigns", campaignRoutes);
+
 // Middleware global de errores: siempre al final
 app.use(errorMiddleware);
 

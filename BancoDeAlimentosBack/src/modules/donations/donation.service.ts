@@ -81,21 +81,30 @@ export class DonationService {
     return await this.donationRepository.findAll();
   }
 
-  // Buscar una donación por ID
-  async findById(id: string): Promise<IDonation> {
+ // Buscar una donación por ID
+async findById(id: string): Promise<IDonation> {
 
-    if (!Types.ObjectId.isValid(id)) {
-      throw new AppError(400, "ID de donación inválido");
-    }
+  console.log("SERVICE - ID recibido:", id);
 
-    const donation = await this.donationRepository.findById(id);
-
-    if (!donation) {
-      throw new AppError(404, "Donación no encontrada");
-    }
-
-    return donation;
+  if (!Types.ObjectId.isValid(id)) {
+    throw new AppError(400, "ID de donación inválido");
   }
+
+  console.log("SERVICE - ID válido, consultando Repository");
+
+  const donation = await this.donationRepository.findById(id);
+
+  console.log(
+    "SERVICE - Resultado:",
+    donation ? donation._id.toString() : null
+  );
+
+  if (!donation) {
+    throw new AppError(404, "Donación no encontrada");
+  }
+
+  return donation;
+}
 
   // Actualizar una donación
   async update(

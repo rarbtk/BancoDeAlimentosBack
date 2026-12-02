@@ -18,7 +18,23 @@ export const swaggerSpec = {
 
   tags: [
     { name: "Auth", description: "Autenticación de usuarios" },
-    { name: "Campaigns", description: "Gestión de campañas" }
+    { name: "Campaigns", description: "Gestión de campañas" },
+    {
+      name: "Users",
+      description: "Administración de usuarios del sistema"
+    },
+    {
+    name: "Organizations",
+    description: "Gestión de organizaciones beneficiarias"
+    },
+    {
+  name: "Donors",
+  description: "Gestión de donantes particulares y empresas"
+},
+{
+  name: "Donations",
+  description: "Gestión de donaciones de alimentos"
+}
   ],
 
   components: {
@@ -165,8 +181,739 @@ export const swaggerSpec = {
       404: { description: "Campaña no encontrada" }
     }
   }
+},
+
+"/api/users": {
+  // Obtener todos los usuarios
+  get: {
+    tags: ["Users"],
+    summary: "Obtener todos los usuarios",
+    description: "Solo administradores.",
+    security: [{ bearerAuth: [] }],
+
+    responses: {
+      200: { description: "Listado de usuarios" },
+      401: { description: "No autenticado" },
+      403: { description: "Permisos insuficientes" }
+    }
+  },
+
+  // Crear un usuario
+  post: {
+    tags: ["Users"],
+    summary: "Crear un usuario",
+    description: "Solo administradores.",
+    security: [{ bearerAuth: [] }],
+
+    requestBody: {
+      required: true,
+      content: {
+        "application/json": {
+          schema: {
+            type: "object",
+            required: ["name", "email", "password", "role"],
+            properties: {
+              name: {
+                type: "string",
+                example: "Juan Pérez"
+              },
+              email: {
+                type: "string",
+                format: "email",
+                example: "juan@example.com"
+              },
+              password: {
+                type: "string",
+                format: "password",
+                writeOnly: true
+              },
+              role: {
+                type: "string",
+                enum: ["admin", "collaborator"],
+                example: "collaborator"
+              }
+            }
+          }
+        }
+      }
+    },
+
+    responses: {
+      201: { description: "Usuario creado correctamente" },
+      400: { description: "Datos inválidos" },
+      401: { description: "No autenticado" },
+      403: { description: "Permisos insuficientes" },
+      409: { description: "Correo electrónico duplicado" }
+    }
+  },
+
+  
+},
+
+"/api/users/{id}": {
+  parameters: [
+    {
+      name: "id",
+      in: "path",
+      required: true,
+      description: "ID del usuario en MongoDB",
+      schema: {
+        type: "string"
+      }
+    }
+  ],
+
+  // Buscar usuario por ID
+  get: {
+    tags: ["Users"],
+    summary: "Buscar usuario por ID",
+    description: "Solo administradores.",
+    security: [{ bearerAuth: [] }],
+
+    responses: {
+      200: { description: "Usuario encontrado" },
+      400: { description: "ID inválido" },
+      401: { description: "No autenticado" },
+      403: { description: "Acceso denegado" },
+      404: { description: "Usuario no encontrado" }
+    }
+  },
+
+  // Actualizar usuario
+  put: {
+    tags: ["Users"],
+    summary: "Actualizar usuario",
+    description: "Solo administradores.",
+    security: [{ bearerAuth: [] }],
+
+    requestBody: {
+      required: true,
+      content: {
+        "application/json": {
+          schema: {
+            type: "object",
+            properties: {
+              name: {
+                type: "string",
+                example: "Juan Pérez"
+              },
+              email: {
+                type: "string",
+                format: "email",
+                example: "juan@example.com"
+              },
+              role: {
+                type: "string",
+                enum: ["admin", "collaborator"]
+              },
+              active: {
+                type: "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+
+    responses: {
+      200: { description: "Usuario actualizado" },
+      400: { description: "Datos inválidos" },
+      401: { description: "No autenticado" },
+      403: { description: "Acceso denegado" },
+      404: { description: "Usuario no encontrado" }
+    }
+  },
+
+  // Desactivar usuario
+  delete: {
+    tags: ["Users"],
+    summary: "Desactivar usuario",
+    description:
+      "Realiza una baja lógica del usuario. Solo administradores.",
+    security: [{ bearerAuth: [] }],
+
+    responses: {
+      200: { description: "Usuario desactivado" },
+      400: { description: "ID inválido" },
+      401: { description: "No autenticado" },
+      403: { description: "Acceso denegado" },
+      404: { description: "Usuario no encontrado" }
+    }
+  }
+},
+
+"/api/organizations": {
+
+  // Obtener todas las organizaciones
+  get: {
+    tags: ["Organizations"],
+    summary: "Obtener todas las organizaciones",
+    description: "Disponible únicamente para administradores.",
+    security: [{ bearerAuth: [] }],
+
+    responses: {
+      200: {
+        description: "Listado de organizaciones"
+      },
+      401: {
+        description: "No autenticado"
+      },
+      403: {
+        description: "Permisos insuficientes"
+      }
+    }
+  },
+
+  // Crear organización
+  post: {
+    tags: ["Organizations"],
+    summary: "Crear una organización",
+    description: "Disponible únicamente para administradores.",
+    security: [{ bearerAuth: [] }],
+
+    requestBody: {
+      required: true,
+      content: {
+        "application/json": {
+          schema: {
+            type: "object",
+            required: [
+              "name",
+              "address",
+              "email",
+              "phone",
+              "peopleCount"
+            ],
+            properties: {
+              name: {
+                type: "string",
+                example: "Comedor Los Pinos"
+              },
+              address: {
+                type: "string",
+                example: "Av. Rivadavia 3500"
+              },
+              email: {
+                type: "string",
+                format: "email",
+                example: "contacto@lospinos.com"
+              },
+              phone: {
+                type: "string",
+                example: "1144556677"
+              },
+              peopleCount: {
+                type: "integer",
+                minimum: 1,
+                example: 120
+              },
+              active: {
+                type: "boolean",
+                default: true
+              }
+            }
+          }
+        }
+      }
+    },
+
+    responses: {
+      201: {
+        description: "Organización creada correctamente"
+      },
+      400: {
+        description: "Datos inválidos"
+      },
+      401: {
+        description: "No autenticado"
+      },
+      403: {
+        description: "Permisos insuficientes"
+      },
+      409: {
+        description: "El correo electrónico ya está registrado"
+      }
+    }
+  }
+},
+
+"/api/organizations/{id}": {
+  parameters: [
+    {
+      name: "id",
+      in: "path",
+      required: true,
+      description: "ID de la organización en MongoDB",
+      schema: {
+        type: "string"
+      }
+    }
+  ],
+
+  // Buscar organización por ID
+  get: {
+    tags: ["Organizations"],
+    summary: "Buscar organización por ID",
+    description: "Solo administradores.",
+    security: [{ bearerAuth: [] }],
+
+    responses: {
+      200: { description: "Organización encontrada" },
+      400: { description: "ID inválido" },
+      401: { description: "No autenticado" },
+      403: { description: "Permisos insuficientes" },
+      404: { description: "Organización no encontrada" }
+    }
+  },
+
+  // Actualizar organización
+  put: {
+    tags: ["Organizations"],
+    summary: "Actualizar organización",
+    description: "Solo administradores.",
+    security: [{ bearerAuth: [] }],
+
+    requestBody: {
+      required: true,
+      content: {
+        "application/json": {
+          schema: {
+            type: "object",
+            properties: {
+              name: {
+                type: "string",
+                example: "Comedor Los Pinos"
+              },
+              address: {
+                type: "string",
+                example: "Av. Rivadavia 3500"
+              },
+              email: {
+                type: "string",
+                format: "email",
+                example: "contacto@lospinos.com"
+              },
+              phone: {
+                type: "string",
+                example: "1144556677"
+              },
+              peopleCount: {
+                type: "integer",
+                minimum: 1,
+                example: 150
+              },
+              active: {
+                type: "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+
+    responses: {
+      200: { description: "Organización actualizada" },
+      400: { description: "Datos inválidos" },
+      401: { description: "No autenticado" },
+      403: { description: "Permisos insuficientes" },
+      404: { description: "Organización no encontrada" },
+      409: { description: "Correo electrónico duplicado" }
+    }
+  },
+
+  // Eliminar organización
+  delete: {
+    tags: ["Organizations"],
+    summary: "Eliminar organización",
+    description: "Solo administradores.",
+    security: [{ bearerAuth: [] }],
+
+    responses: {
+      200: { description: "Organización eliminada" },
+      400: { description: "ID inválido" },
+      401: { description: "No autenticado" },
+      403: { description: "Permisos insuficientes" },
+      404: { description: "Organización no encontrada" }
+    }
+  }
+},
+
+"/api/donors": {
+
+  // Obtener todos los donantes
+  get: {
+    tags: ["Donors"],
+    summary: "Obtener todos los donantes",
+    description: "Disponible únicamente para administradores.",
+    security: [{ bearerAuth: [] }],
+
+    responses: {
+      200: {
+        description: "Listado de donantes"
+      },
+      401: {
+        description: "No autenticado"
+      },
+      403: {
+        description: "Permisos insuficientes"
+      }
+    }
+  },
+
+  // Crear un donante
+  post: {
+    tags: ["Donors"],
+    summary: "Registrar un nuevo donante",
+    description: "Disponible únicamente para administradores.",
+    security: [{ bearerAuth: [] }],
+
+    requestBody: {
+      required: true,
+      content: {
+        "application/json": {
+          schema: {
+            type: "object",
+            required: [
+              "name",
+              "email",
+              "phone",
+              "type"
+            ],
+            properties: {
+              name: {
+                type: "string",
+                example: "Empresa Alimenticia SA"
+              },
+              email: {
+                type: "string",
+                format: "email",
+                example: "contacto@alimenticia.com"
+              },
+              phone: {
+                type: "string",
+                example: "1122334455"
+              },
+              address: {
+                type: "string",
+                example: "Av. Corrientes 2500"
+              },
+              type: {
+                type: "string",
+                enum: ["individual", "company"],
+                example: "company"
+              },
+              active: {
+                type: "boolean",
+                default: true
+              }
+            }
+          }
+        }
+      }
+    },
+
+    responses: {
+      201: {
+        description: "Donante creado correctamente"
+      },
+      400: {
+        description: "Datos inválidos"
+      },
+      401: {
+        description: "No autenticado"
+      },
+      403: {
+        description: "Permisos insuficientes"
+      },
+      409: {
+        description: "El correo electrónico ya está registrado"
+      }
+    }
+  }
+},
+
+"/api/donors/{id}": {
+  parameters: [
+    {
+      name: "id",
+      in: "path",
+      required: true,
+      description: "ID del donante en MongoDB",
+      schema: {
+        type: "string"
+      }
+    }
+  ],
+
+  // Buscar donante por ID
+  get: {
+    tags: ["Donors"],
+    summary: "Buscar donante por ID",
+    description: "Solo administradores.",
+    security: [{ bearerAuth: [] }],
+
+    responses: {
+      200: { description: "Donante encontrado" },
+      400: { description: "ID inválido" },
+      401: { description: "No autenticado" },
+      403: { description: "Permisos insuficientes" },
+      404: { description: "Donante no encontrado" }
+    }
+  },
+
+  // Actualizar donante
+  put: {
+    tags: ["Donors"],
+    summary: "Actualizar donante",
+    description: "Solo administradores.",
+    security: [{ bearerAuth: [] }],
+
+    requestBody: {
+      required: true,
+      content: {
+        "application/json": {
+          schema: {
+            type: "object",
+            properties: {
+              name: {
+                type: "string",
+                example: "Empresa Alimenticia SA"
+              },
+              email: {
+                type: "string",
+                format: "email",
+                example: "contacto@alimenticia.com"
+              },
+              phone: {
+                type: "string",
+                example: "1122334455"
+              },
+              address: {
+                type: "string",
+                example: "Av. Corrientes 2500"
+              },
+              type: {
+                type: "string",
+                enum: ["individual", "company"]
+              },
+              active: {
+                type: "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+
+    responses: {
+      200: { description: "Donante actualizado" },
+      400: { description: "Datos inválidos" },
+      401: { description: "No autenticado" },
+      403: { description: "Permisos insuficientes" },
+      404: { description: "Donante no encontrado" },
+      409: { description: "Correo electrónico duplicado" }
+    }
+  },
+
+  // Desactivar donante (baja lógica)
+  delete: {
+    tags: ["Donors"],
+    summary: "Desactivar donante",
+    description:
+      "Solo administradores. Realiza una baja lógica estableciendo active en false.",
+    security: [{ bearerAuth: [] }],
+
+    responses: {
+      200: { description: "Donante desactivado" },
+      400: { description: "ID inválido" },
+      401: { description: "No autenticado" },
+      403: { description: "Permisos insuficientes" },
+      404: { description: "Donante no encontrado" }
+    }
+  }
+},
+
+"/api/donations": {
+
+  // Obtener todas las donaciones
+  get: {
+    tags: ["Donations"],
+    summary: "Obtener todas las donaciones",
+    description: "Disponible únicamente para administradores.",
+    security: [{ bearerAuth: [] }],
+
+    responses: {
+      200: {
+        description: "Listado de donaciones"
+      },
+      401: {
+        description: "No autenticado"
+      },
+      403: {
+        description: "Permisos insuficientes"
+      }
+    }
+  },
+
+  // Registrar una nueva donación
+  post: {
+    tags: ["Donations"],
+    summary: "Registrar una donación",
+    description:
+      "Registra una donación asociada a un donante activo. Solo administradores.",
+    security: [{ bearerAuth: [] }],
+
+    requestBody: {
+      required: true,
+      content: {
+        "application/json": {
+          schema: {
+            type: "object",
+            required: [
+              "donorId",
+              "product",
+              "quantity",
+              "expirationDate"
+            ],
+            properties: {
+              donorId: {
+                type: "string",
+                description: "ID del donante en MongoDB",
+                example: "692f00000000000000000001"
+              },
+              product: {
+                type: "string",
+                example: "Arroz"
+              },
+              quantity: {
+                type: "number",
+                exclusiveMinimum: 0,
+                example: 50
+              },
+              expirationDate: {
+                type: "string",
+                format: "date",
+                example: "2027-06-15"
+              }
+            }
+          }
+        }
+      }
+    },
+
+    responses: {
+      201: {
+        description: "Donación registrada correctamente"
+      },
+      400: {
+        description: "Datos de la donación inválidos"
+      },
+      401: {
+        description: "No autenticado"
+      },
+      403: {
+        description: "Permisos insuficientes"
+      },
+      404: {
+        description: "Donante no encontrado"
+      }
+    }
+  }
+},
+
+
+"/api/donations/{id}": {
+  parameters: [
+    {
+      name: "id",
+      in: "path",
+      required: true,
+      description: "ID de la donación en MongoDB",
+      schema: {
+        type: "string"
+      }
+    }
+  ],
+
+  // Buscar donación por ID
+  get: {
+    tags: ["Donations"],
+    summary: "Buscar donación por ID",
+    description: "Solo administradores.",
+    security: [{ bearerAuth: [] }],
+
+    responses: {
+      200: { description: "Donación encontrada" },
+      400: { description: "ID inválido" },
+      401: { description: "No autenticado" },
+      403: { description: "Permisos insuficientes" },
+      404: { description: "Donación no encontrada" }
+    }
+  },
+
+  // Actualizar donación
+  put: {
+    tags: ["Donations"],
+    summary: "Actualizar una donación",
+    description: "Solo administradores.",
+    security: [{ bearerAuth: [] }],
+
+    requestBody: {
+      required: true,
+      content: {
+        "application/json": {
+          schema: {
+            type: "object",
+            properties: {
+              product: {
+                type: "string",
+                example: "Arroz"
+              },
+              quantity: {
+                type: "number",
+                exclusiveMinimum: 0,
+                example: 100
+              },
+              expirationDate: {
+                type: "string",
+                format: "date",
+                example: "2027-06-15"
+              }
+            }
+          }
+        }
+      }
+    },
+
+    responses: {
+      200: { description: "Donación actualizada" },
+      400: { description: "Datos inválidos" },
+      401: { description: "No autenticado" },
+      403: { description: "Permisos insuficientes" },
+      404: { description: "Donación no encontrada" }
+    }
+  },
+
+  // Eliminar donación
+  delete: {
+    tags: ["Donations"],
+    summary: "Eliminar una donación",
+    description:
+      "Elimina una donación por ID. Solo administradores.",
+    security: [{ bearerAuth: [] }],
+
+    responses: {
+      200: { description: "Donación eliminada correctamente" },
+      400: { description: "ID inválido" },
+      401: { description: "No autenticado" },
+      403: { description: "Permisos insuficientes" },
+      404: { description: "Donación no encontrada" }
+    }
+  }
 }
 
-    
+
+
+
   }
 };

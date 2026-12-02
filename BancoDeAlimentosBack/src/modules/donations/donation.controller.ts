@@ -47,6 +47,8 @@ export class DonationController {
     next: NextFunction
   ): Promise<void> => {
     try {
+    
+
       const donation = await this.donationService.findById(
         req.params.id
       );
@@ -75,18 +77,24 @@ export class DonationController {
     }
   };
 
-  // Eliminar una donación
-  delete = async (
-    req: Request<{ id: string }>,
-    res: Response,
-    next: NextFunction
-  ): Promise<void> => {
-    try {
-      await this.donationService.delete(req.params.id);
+ // Eliminar una donación
+delete = async (
+  req: Request<{ id: string }>,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const deletedDonation = await this.donationService.delete(
+      req.params.id
+    );
 
-      res.status(204).send();
-    } catch (error) {
-      next(error);
-    }
-  };
+    res.status(200).json({
+      message: "Donación eliminada correctamente",
+      donationId: deletedDonation._id.toString()
+    });
+
+  } catch (error) {
+    next(error);
+  }
+};
 }

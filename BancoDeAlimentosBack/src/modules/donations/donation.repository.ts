@@ -46,4 +46,26 @@ export class DonationRepository {
   ): Promise<IDonation | null> {
     return await DonationModel.findByIdAndDelete(id);
   }
+
+  // Cambiar el estado de una donación pendiente a disponible
+  async markAvailableIfPending(
+    id: string
+  ): Promise<IDonation | null> {
+
+    return await DonationModel.findOneAndUpdate(
+      {
+        _id: id,
+        status: "pending"
+      },
+      {
+        $set: { status: "available" }
+      },
+      {
+        new: true,
+        runValidators: true
+      }
+    );
+  }
+
+
 }

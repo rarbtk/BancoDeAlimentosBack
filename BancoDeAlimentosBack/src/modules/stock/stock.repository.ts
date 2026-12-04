@@ -27,6 +27,8 @@ export class StockRepository {
     return await StockModel.findById(id);
   }
 
+
+
   // Buscar el stock asociado a una donación
   async findByDonationId(
     donationId: string
@@ -35,4 +37,12 @@ export class StockRepository {
       donationId: new Types.ObjectId(donationId)
     });
   }
+
+
+  // Eliminar un lote por ID
+  // Uso interno para revertir una incorporación fallida
+  async deleteById(id: string): Promise<void> {
+    await StockModel.findByIdAndDelete(id);
+  }
+
 }

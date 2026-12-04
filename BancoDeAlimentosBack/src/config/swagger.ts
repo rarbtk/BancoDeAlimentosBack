@@ -34,6 +34,10 @@ export const swaggerSpec = {
 {
   name: "Donations",
   description: "Gestión de donaciones de alimentos"
+},
+{
+  name: "Stock",
+  description: "Gestión del inventario de alimentos"
 }
   ],
 
@@ -910,8 +914,135 @@ export const swaggerSpec = {
       404: { description: "Donación no encontrada" }
     }
   }
-}
+},
 
+
+"/api/stock": {
+  get: {
+    tags: ["Stock"],
+    summary: "Consultar todo el inventario",
+    description: "Administradores y colaboradores.",
+    security: [{ bearerAuth: [] }],
+
+    responses: {
+      200: { description: "Listado de lotes de stock" },
+      401: { description: "No autenticado" },
+      403: { description: "Permisos insuficientes" }
+    }
+  }
+},
+
+"/api/stock/{id}": {
+  get: {
+    tags: ["Stock"],
+    summary: "Buscar un lote por ID",
+    description: "Administradores y colaboradores.",
+    security: [{ bearerAuth: [] }],
+
+    parameters: [
+      {
+        name: "id",
+        in: "path",
+        required: true,
+        description: "ID del lote en MongoDB",
+        schema: { type: "string" }
+      }
+    ],
+
+    responses: {
+      200: { description: "Lote encontrado" },
+      400: { description: "ID inválido" },
+      401: { description: "No autenticado" },
+      403: { description: "Permisos insuficientes" },
+      404: { description: "Lote no encontrado" }
+    }
+  }
+},
+
+"/api/stock/donation/{donationId}": {
+  get: {
+    tags: ["Stock"],
+    summary: "Consultar stock asociado a una donación",
+    description: "Administradores y colaboradores.",
+    security: [{ bearerAuth: [] }],
+
+    parameters: [
+      {
+        name: "donationId",
+        in: "path",
+        required: true,
+        description: "ID de la donación original",
+        schema: { type: "string" }
+      }
+    ],
+
+    responses: {
+      200: { description: "Stock asociado a la donación" },
+      400: { description: "ID inválido" },
+      401: { description: "No autenticado" },
+      403: { description: "Permisos insuficientes" },
+      404: { description: "Stock no encontrado" }
+    }
+  }
+},
+
+"/api/stock/accept/{donationId}": {
+  post: {
+    tags: ["Stock"],
+    summary: "Aceptar una donación e incorporarla al inventario",
+    description:
+      "Solo administradores. La donación debe estar pendiente, no estar vencida y no tener un lote previo.",
+    security: [{ bearerAuth: [] }],
+
+    parameters: [
+      {
+        name: "donationId",
+        in: "path",
+        required: true,
+        description: "ID de la donación pendiente",
+        schema: { type: "string" }
+      }
+    ],
+
+    responses: {
+      201: {
+        description: "Donación aceptada e incorporada al stock",
+        content: {
+          "application/json": {
+            schema: {
+              type: "object",
+              properties: {
+                message: {
+                  type: "string",
+                  example: "Donación aceptada e incorporada al stock"
+                },
+                stock: {
+                  type: "object",
+                  properties: {
+                    _id: { type: "string" },
+                    donationId: { type: "string" },
+                    product: { type: "string" },
+                    quantityReceived: { type: "number" },
+                    quantityAvailable: { type: "number" },
+                    expirationDate: {
+                      type: "string",
+                      format: "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      400: { description: "ID, cantidad o vencimiento inválido" },
+      401: { description: "No autenticado" },
+      403: { description: "Permisos insuficientes" },
+      404: { description: "Donación no encontrada" },
+      409: { description: "Donación ya aceptada o incorporada" }
+    }
+  }
+}
 
 
 

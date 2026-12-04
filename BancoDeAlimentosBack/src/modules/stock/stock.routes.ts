@@ -1,53 +1,46 @@
 
-import mongoose, { Schema, Document, Types } from "mongoose";
+import { Router } from "express";
+import { StockController } from "./stock.controller";
+import { authenticate } from "../../middlewares/auth.middleware";
+import { authorize } from "../../middlewares/role.middleware";
 
-export interface IStock extends Document<Types.ObjectId> {
-  donationId: Types.ObjectId;
-  product: string;
-  quantityReceived: number;
-  quantityAvailable: number;
-  expirationDate: Date;
-}
+const router = Router();
 
-const StockSchema = new Schema<IStock>(
-  {
-    donationId: {
-      type: Schema.Types.ObjectId,
-      ref: "Donation",
-      required: true,
-      unique: true
-    },
+const stockController = new StockController();
 
-    product: {
-      type: String,
-      required: true,
-      trim: true
-    },
+// Todas las rutas requieren autenticación JWT
+router.use(authenticate);
 
-    quantityReceived: {
-      type: Number,
-      required: true,
-      min: 0
-    },
-
-    quantityAvailable: {
-      type: Number,
-      required: true,
-      min: 0
-    },
-
-    expirationDate: {
-      type: Date,
-      required: true
-    }
-  },
-  {
-    timestamps: true,
-    collection: "stock"
-  }
+// Obtener todo el inventario
+// Administradores y colaboradores
+router.get(
+  "/",
+  authorize("admin", "collaborator"),
+  stockController.findAll
 );
 
-export const StockModel = mongoose.model<IStock>(
-  "Stock",
-  StockSchema
+// Buscar stock por ID de donación
+// Administradores y colaboradores
+router.get(
+  "/donation/:donationId",
+  authorize("admin", "collaborator"),
+  stockController.findByDonationId
 );
+
+// Buscar lote por ID
+// Administradores y colaboradores
+router.get(
+  "/:id",
+  authorize("admin", "collaborator"),
+  stockController.findById
+);
+
+// Aceptar una donación
+// Solo administradores
+router.post(
+  "/accept/:donationId",
+  authorize("admin"),
+  stockController.acceptDonation
+);
+
+export default router;

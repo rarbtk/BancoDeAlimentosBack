@@ -1,7 +1,7 @@
 
 import { Types } from "mongoose";
 import { StockModel, IStock } from "./stock.model";
-
+import type { ClientSession } from "mongoose";
 export class StockRepository {
 
   // Registrar un lote de stock
@@ -44,5 +44,39 @@ export class StockRepository {
   async deleteById(id: string): Promise<void> {
     await StockModel.findByIdAndDelete(id);
   }
+
+
+  // Descontar stock de forma atómica
+  async decreaseAvailable(
+    stockId: string,
+    quantity: number,
+    today: Date,
+    session: ClientSession
+  ): Promise<IStock | null> {
+
+    return await StockModel.findOneAndUpdate(
+      {
+        _id: stockId,
+
+        // Debe existir cantidad suficiente
+        quantityAvailable: { $gte: quantity },
+
+        // El alimento no debe estar vencido
+        expirationDate: { $gte: today }
+      },
+      {
+        // Descontar la cantidad entregada
+        $inc: { quantityAvailable: -quantity }
+      },
+      {
+        new: true,
+        runValidators: true,
+        session
+      }
+    );
+  }
+
+
+
 
 }

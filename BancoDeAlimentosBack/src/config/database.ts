@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 
 export const connectDatabase = async (): Promise<void> => {
-  const mongoURI = process.env.MONGO_URI;
+const mongoURI = process.env.MONGO_URI;
 
   if (!mongoURI) {
     throw new Error("MONGO_URI no está configurada en .env");

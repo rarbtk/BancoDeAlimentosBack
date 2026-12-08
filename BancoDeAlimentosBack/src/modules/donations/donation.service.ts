@@ -3,6 +3,7 @@ import { Types } from "mongoose";
 import { DonationRepository } from "./donation.repository";
 import { IDonation } from "./donation.model";
 import { AppError } from "../../utils/AppError";
+import { StockRepository } from "../stock/stock.repository";
 
 export class DonationService {
 
@@ -11,6 +12,8 @@ export class DonationService {
   constructor() {
     this.donationRepository = new DonationRepository();
   }
+
+  private stockRepository = new StockRepository();
 
   // Validar datos de la donación
   private validateDonation(data: Partial<IDonation>): void {
@@ -112,6 +115,7 @@ async findById(id: string): Promise<IDonation> {
     data: Partial<IDonation>
   ): Promise<IDonation> {
 
+    await this.ensureDonationEditable(id);
     await this.findById(id);
 
     this.validateDonation(data);
@@ -126,16 +130,50 @@ async findById(id: string): Promise<IDonation> {
   }
 
   // Eliminar una donación
-  async delete(id: string): Promise<IDonation> {
+ 
+async delete(id: string): Promise<IDonation> {
 
-    await this.findById(id);
+  // Impedir eliminar donaciones aceptadas
+  await this.ensureDonationEditable(id);
 
-    const deleted = await this.donationRepository.delete(id);
+  const deleted = await this.donationRepository.delete(id);
 
-    if (!deleted) {
-      throw new AppError(404, "Donación no encontrada");
-    }
-
-    return deleted;
+  if (!deleted) {
+    throw new AppError(404, "Donación no encontrada");
   }
+
+  return deleted;
+}
+
+
+
+private async ensureDonationEditable(
+  id: string
+): Promise<void> {
+
+  // Comprobar que la donación exista
+  const donation = await this.findById(id);
+
+  // Solo se pueden modificar donaciones pendientes
+  if (donation.status !== "pending") {
+    throw new AppError(
+      409,
+      "No se puede modificar una donación que ya fue aceptada"
+    );
+  }
+
+  // Comprobar que no exista stock asociado
+  const existingStock =
+    await this.stockRepository.findByDonationId(id);
+
+  if (existingStock) {
+    throw new AppError(
+      409,
+      "La donación ya tiene stock registrado"
+    );
+  }
+}
+
+
+
 }

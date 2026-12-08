@@ -1,0 +1,33 @@
+
+# Dependencias locales
+node_modules/
+**/node_modules/
+
+# Código compilado localmente
+dist/
+build/
+
+# Variables de entorno y secretos
+.env
+.env.*
+!.env.example
+
+# Git
+.git/
+.gitignore
+
+# Archivos de editores
+.vscode/
+.idea/
+
+# Logs y temporales
+*.log
+*.tsbuildinfo
+coverage/
+tmp/
+temp/
+
+# Copias de seguridad
+*.archive
+*.archive.gz
+*.bak

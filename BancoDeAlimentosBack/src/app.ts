@@ -11,7 +11,7 @@ import { authorize } from "./middlewares/role.middleware";
 import donationRoutes from "./modules/donations/donation.routes";
 import campaignRoutes from "./modules/campaigns/campaign.routes";
 import stockRoutes from "./modules/stock/stock.routes";
-
+import deliveryRoutes from "./modules/deliveries/delivery.routes";
 import swaggerUi from "swagger-ui-express";
 import { swaggerSpec } from "./config/swagger";
 
@@ -56,6 +56,9 @@ app.use(
 
 //rutas para campañas
 app.use("/api/campaigns", campaignRoutes);
+
+app.use("/api/deliveries", deliveryRoutes);
+
 
 //rutas para stock
 app.use("/api/stock", stockRoutes);

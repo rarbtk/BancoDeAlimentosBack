@@ -38,6 +38,10 @@ export const swaggerSpec = {
 {
   name: "Stock",
   description: "Gestión del inventario de alimentos"
+},
+{
+  name: "Deliveries",
+  description: "Gestión de entregas de alimentos a organizaciones"
 }
   ],
 
@@ -1042,7 +1046,208 @@ export const swaggerSpec = {
       409: { description: "Donación ya aceptada o incorporada" }
     }
   }
+},
+
+//--------------------------------------------
+
+"/api/deliveries": {
+
+  // Obtener todas las entregas
+  get: {
+    tags: ["Deliveries"],
+    summary: "Consultar todas las entregas",
+    description:
+      "Disponible para administradores y colaboradores.",
+    security: [{ bearerAuth: [] }],
+
+    responses: {
+      200: {
+        description: "Listado de entregas",
+        content: {
+          "application/json": {
+            schema: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: {
+                  _id: { type: "string" },
+                  organizationId: { type: "string" },
+                  stockId: { type: "string" },
+                  quantity: { type: "number" },
+                  deliveredAt: {
+                    type: "string",
+                    format: "date-time"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      401: { description: "No autenticado" },
+      403: { description: "Permisos insuficientes" }
+    }
+  },
+
+  // Registrar una entrega
+  post: {
+    tags: ["Deliveries"],
+    summary: "Registrar una entrega de alimentos",
+    description:
+      "Solo administradores. Registra la entrega y descuenta el stock mediante una transacción MongoDB.",
+    security: [{ bearerAuth: [] }],
+
+    requestBody: {
+      required: true,
+      content: {
+        "application/json": {
+          schema: {
+            type: "object",
+            required: [
+              "organizationId",
+              "stockId",
+              "quantity"
+            ],
+            properties: {
+              organizationId: {
+                type: "string",
+                description:
+                  "ID de la organización beneficiaria",
+                example: "6b10998fd5f8072cef99f1a3"
+              },
+              stockId: {
+                type: "string",
+                description:
+                  "ID del lote del inventario",
+                example: "6b109b807d7bccd3185b830f"
+              },
+              quantity: {
+                type: "number",
+                exclusiveMinimum: 0,
+                description: "Cantidad de alimentos entregados",
+                example: 20
+              }
+            }
+          }
+        }
+      }
+    },
+
+    responses: {
+      201: {
+        description: "Entrega registrada correctamente",
+        content: {
+          "application/json": {
+            schema: {
+              type: "object",
+              properties: {
+                message: {
+                  type: "string",
+                  example: "Entrega registrada correctamente"
+                },
+                delivery: {
+                  type: "object",
+                  properties: {
+                    _id: { type: "string" },
+                    organizationId: { type: "string" },
+                    stockId: { type: "string" },
+                    quantity: { type: "number" },
+                    deliveredAt: {
+                      type: "string",
+                      format: "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      400: { description: "Datos de entrega inválidos" },
+      401: { description: "No autenticado" },
+      403: { description: "Permisos insuficientes" },
+      404: {
+        description: "Organización o lote no encontrado"
+      },
+      409: {
+        description:
+          "Stock insuficiente, alimento vencido u organización inactiva"
+      },
+      500: {
+        description: "Error interno al registrar la entrega"
+      }
+    }
+  }
+},
+
+"/api/deliveries/{id}": {
+
+  get: {
+    tags: ["Deliveries"],
+    summary: "Buscar una entrega por ID",
+    description:
+      "Disponible para administradores y colaboradores.",
+    security: [{ bearerAuth: [] }],
+
+    parameters: [
+      {
+        name: "id",
+        in: "path",
+        required: true,
+        description: "ID de la entrega en MongoDB",
+        schema: {
+          type: "string"
+        }
+      }
+    ],
+
+    responses: {
+      200: { description: "Entrega encontrada" },
+      400: { description: "ID de entrega inválido" },
+      401: { description: "No autenticado" },
+      403: { description: "Permisos insuficientes" },
+      404: { description: "Entrega no encontrada" }
+    }
+  }
+},
+
+"/api/deliveries/organization/{organizationId}": {
+
+  get: {
+    tags: ["Deliveries"],
+    summary: "Consultar entregas de una organización",
+    description:
+      "Obtiene el historial de entregas realizadas a una organización.",
+    security: [{ bearerAuth: [] }],
+
+    parameters: [
+      {
+        name: "organizationId",
+        in: "path",
+        required: true,
+        description:
+          "ID de la organización beneficiaria",
+        schema: {
+          type: "string"
+        }
+      }
+    ],
+
+    responses: {
+      200: {
+        description: "Historial de entregas de la organización"
+      },
+      400: {
+        description: "ID de organización inválido"
+      },
+      401: { description: "No autenticado" },
+      403: { description: "Permisos insuficientes" },
+      404: { description: "Organización no encontrada" }
+    }
+  }
 }
+
+
 
 
   }

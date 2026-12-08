@@ -71,5 +71,31 @@ services:
       mongo-init:
         condition: service_completed_successfully
 
+  seed-demo:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    profiles:
+      - demo
+
+    restart: "no"
+
+    env_file:
+      - .env
+
+    environment:
+      NODE_ENV: production
+      MONGO_URI: "mongodb://mongo:27017/banco_alimentos?replicaSet=rs0&directConnection=true"
+      SEED_DEMO: "true"
+
+    depends_on:
+      mongo-init:
+        condition: service_completed_successfully
+
+    command:
+      - node
+      - dist/scripts/seed-demo.js
+
 volumes:
   mongo_data:

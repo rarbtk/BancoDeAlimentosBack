@@ -93,6 +93,92 @@ export const swaggerSpec = {
     },
 
     
+"/api/campaigns": {
+  // Obtener todas las campañas
+  get: {
+    tags: ["Campaigns"],
+    summary: "Obtener todas las campañas",
+    description: "Disponible para administradores y colaboradores.",
+
+    security: [{ bearerAuth: [] }],
+
+    responses: {
+      200: { description: "Listado de campañas" },
+      401: { description: "No autenticado" },
+      403: { description: "Permisos insuficientes" }
+    }
+  },
+
+  // Crear una campaña
+  post: {
+    tags: ["Campaigns"],
+    summary: "Crear una campaña",
+    description: "Solo administradores.",
+    security: [{ bearerAuth: [] }],
+
+    requestBody: {
+      required: true,
+      content: {
+        "application/json": {
+          schema: {
+            type: "object",
+            required: ["name", "description", "startDate", "endDate","status","createdAt","updatedAt"],
+            properties: {
+              name: {
+                type: "string",
+                example: "Camapaña de Invierno 2026"
+              },
+              description: {
+                type: "string",
+                example: "Recolección de alimentos para familias necesitadas"
+              },
+              startDate: {
+                type: "string",
+                format: "date",
+                example: "2026-12-01"
+              },
+              endDate: {
+                type: "string",
+                format: "date",
+                example: "2026-12-24"
+              },
+              status: {
+                type: "string",
+                enum: ["planned", "active", "closed"],
+                example: "planned"
+              },
+              createdAt: {
+                type: "string",
+                format: "date-time",
+                example: "2026-12-01T00:00:00Z"
+              },
+              updatedAt: {
+                type: "string",
+                format: "date-time",
+                example: "2026-12-01T00:00:00Z"
+              }
+            }
+          }
+        }
+      }
+    },
+
+    responses: {
+      201: { description: "Usuario creado correctamente" },
+      400: { description: "Datos inválidos" },
+      401: { description: "No autenticado" },
+      403: { description: "Permisos insuficientes" },
+      409: { description: "Correo electrónico duplicado" }
+    }
+  },
+
+  
+},
+
+
+
+
+
 "/api/campaigns/{id}": {
   parameters: [
     {

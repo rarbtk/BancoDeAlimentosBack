@@ -87,7 +87,7 @@ export class DonorController {
       );
 
       res.status(200).json({
-        message: "Donante desactivado correctamente",
+        message: "Donante eliminado correctamente",
         donor
       });
     } catch (error) {

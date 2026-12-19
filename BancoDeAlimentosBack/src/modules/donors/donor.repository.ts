@@ -46,6 +46,11 @@ export class DonorRepository {
     );
   }
 
+// Eliminar físicamente un donante
+async deleteById(id: string): Promise<IDonor | null> {
+  return DonorModel.findByIdAndDelete(id);
+}
+
   // Eliminar donante
   async delete(
     id: string

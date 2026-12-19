@@ -112,29 +112,17 @@ export class DonorService {
     return updated;
   }
 
-  // Desactivar donante (eliminación lógica)
-  async delete(id: string): Promise<IDonor> {
+ // Eliminar físicamente un donante
+async delete(id: string): Promise<IDonor> {
 
-    const donor = await this.findById(id);
+  const deleted = await this.donorRepository.deleteById(id);
 
-    if (!donor.active) {
-      throw new AppError(
-        400,
-        "El donante ya se encuentra desactivado"
-      );
-    }
-
-    const updated = await this.donorRepository.update(
-      id,
-      { active: false }
-    );
-
-    if (!updated) {
-      throw new AppError(404, "Donante no encontrado");
-    }
-
-    return updated;
+  if (!deleted) {
+    throw new AppError(404, "Donante no encontrado");
   }
+
+  return deleted;
+}
 
   // Verificar que el donante existe y está activo
   async validateActiveDonor(id: string): Promise<IDonor> {

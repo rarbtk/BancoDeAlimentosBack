@@ -92,14 +92,14 @@ export class AuthService {
         algorithm: "HS256",
         subject: user._id.toString(),
         issuer: "banco-alimentos-api",
-        expiresIn: 3600
+        expiresIn: 36000
       }
     );
 
     // 7. Devolver el token y los datos públicos
     return {
       token,
-      expiresIn: 3600,
+      expiresIn: 36000,
       user: {
         id: user._id.toString(),
         name: user.name,

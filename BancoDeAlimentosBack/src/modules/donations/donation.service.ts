@@ -133,9 +133,6 @@ async findById(id: string): Promise<IDonation> {
  
 async delete(id: string): Promise<IDonation> {
 
-  // Impedir eliminar donaciones aceptadas
-  await this.ensureDonationEditable(id);
-
   const deleted = await this.donationRepository.delete(id);
 
   if (!deleted) {
@@ -155,7 +152,7 @@ private async ensureDonationEditable(
   const donation = await this.findById(id);
 
   // Solo se pueden modificar donaciones pendientes
-  if (donation.status !== "pending") {
+  if (donation.status == "delivered") {
     throw new AppError(
       409,
       "No se puede modificar una donación que ya fue aceptada"

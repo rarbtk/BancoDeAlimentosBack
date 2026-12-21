@@ -115,7 +115,6 @@ async findById(id: string): Promise<IDonation> {
     data: Partial<IDonation>
   ): Promise<IDonation> {
 
-    await this.ensureDonationEditable(id);
     await this.findById(id);
 
     this.validateDonation(data);
